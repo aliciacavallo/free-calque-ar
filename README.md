@@ -50,7 +50,9 @@ L'appli fonctionne dans Safari et s'installe sur l'écran d'accueil comme une vr
 
 ## Installation sur iPhone
 
-1. Ouvre le lien de l'appli dans **Safari**.
+L'appli fonctionne dans **Safari, Brave, Chrome, Firefox**… Sur iPhone, ils utilisent tous le même moteur que Safari. L'ajout à l'écran d'accueil passe par le bouton **Partager** du navigateur (iOS 16.4 ou plus pour les navigateurs autres que Safari).
+
+1. Ouvre le lien de l'appli dans ton navigateur.
 2. Touche **Démarrer la caméra**, puis **Autoriser**.
 3. Touche le bouton **Partager** (le carré avec une flèche), puis **Sur l'écran d'accueil**.
 4. L'icône **Calque** apparaît : l'appli s'ouvre désormais en plein écran, comme une app classique.
@@ -66,8 +68,8 @@ L'appli utilise **uniquement la caméra**, jamais le micro.
 ## Premier lancement
 
 1. **Démarrer la caméra** : la caméra arrière s'affiche.
-2. **Tutoriel** : 8 écrans qui présentent l'essentiel. Tu peux le passer avec **Passer**, et le revoir plus tard avec la chip **?**.
-3. **Choix d'une image** : le sélecteur de photos s'ouvre.
+2. **Tutoriel** : 8 écrans qui présentent l'essentiel. Tu peux le passer avec **Passer**, et le revoir plus tard avec **bulle ••• › Aide**.
+3. **Choix d'une image** : la galerie s'ouvre, touche **Ajouter**. Un rond de chargement « Import de l'image… » s'affiche le temps de l'import.
 4. **« Préparer et analyser cette image ? »**
    - **Oui** : tu passes par la préparation (recadrage, contraste…), puis l'analyse en étapes.
    - **Plus tard** : l'image s'affiche telle quelle. Tu pourras l'analyser plus tard avec **Étapes**.
@@ -94,9 +96,16 @@ Aux lancements suivants, si la caméra est déjà autorisée, l'appli démarre d
 | **Figer** | Bloque ou débloque la position, le zoom et la rotation de l'image |
 | **Comparer** | Fige la caméra pour comparer ton dessin au modèle |
 | **Annuler** | Annule le dernier déplacement, zoom, rotation, Miroir ou Centrer (jusqu'à 40 actions) |
-| **Plus** | Menu en arc : **Préparer**, **Filtre**, **Miroir**, **Centrer**, **Lampe** (si le téléphone le permet) |
 
-Au-dessus de la barre, tu trouves aussi le **curseur d'opacité** et les chips **Grille**, **Couleur du trait**, **Repères** et **?** (tutoriel).
+Au-dessus des boutons, tu trouves aussi les chips **Grille**, **Trait** (couleur des traits) et **Repères**.
+
+### La bulle « ••• »
+
+La bulle semi-transparente **en bas à droite** ouvre un menu en arc : **Préparer**, **Filtre**, **Miroir**, **Centrer**, **Aide** (revoir le tutoriel), et **Lampe** si le téléphone le permet.
+
+### L'opacité
+
+L'opacité a son propre curseur, **sur la droite de l'écran** : fais un **appui long** n'importe où sur l'image, puis glisse vers le haut ou le bas. Tu peux aussi glisser directement sur le curseur tant qu'il est affiché.
 
 ### Replier le panneau
 
@@ -114,8 +123,8 @@ Quand le panneau est replié :
 |---|---|
 | 1 doigt | Déplacer l'image |
 | 2 doigts | Zoomer et tourner |
-| Appui long, puis glisser vers le haut ou le bas | Régler l'opacité |
-| Glisser depuis le bord droit vers la gauche | Afficher le curseur d'opacité |
+| Appui long, puis glisser vers le haut ou le bas | Régler l'opacité (le curseur apparaît à droite) |
+| Glisser depuis le bord droit vers la gauche | Afficher aussi le curseur d'opacité |
 
 Le curseur d'opacité vertical disparaît tout seul après quelques secondes. Il fonctionne même quand l'image est figée.
 
@@ -123,16 +132,17 @@ Le curseur d'opacité vertical disparaît tout seul après quelques secondes. Il
 
 ## Préparer l'image
 
-Accessible après l'ajout d'une image (**Oui**), avec **Étapes** avant la première analyse, ou à tout moment avec **Plus › Préparer**.
+Accessible après l'ajout d'une image (**Oui**), avec **Étapes** avant la première analyse, ou à tout moment avec la **bulle ••• › Préparer**.
 
 - **Recadrer** : fais glisser les **coins** pour redimensionner, ou le **cadre** pour le déplacer. Une grille des tiers t'aide à composer.
 - **Pivoter ↻** : rotation de 90° (le recadrage suit).
+- **Contraste auto** : étire automatiquement les niveaux, du noir au blanc. Idéal pour une photo terne.
 - **Noir et blanc** : retire les couleurs.
 - **Luminosité** (50–150 %), **Contraste** (50–250 %), **Saturation** (0–200 %).
 - **Réinitialiser** : revient à l'image d'origine.
 
 Puis :
-- **Analyser** : applique la préparation et lance l'analyse en étapes ;
+- **Analyser** (ou **Refaire l'analyse** si l'image a déjà été analysée) : applique la préparation et lance l'analyse en étapes ;
 - **Sans analyse** : applique seulement la préparation ;
 - **Annuler** (en haut à gauche) : ferme sans rien changer.
 
@@ -150,19 +160,23 @@ Passe d'une étape à l'autre avec **‹ ›**. Chaque étape affiche un conseil
 
 | # | Étape | Ce que tu vois | Ce que tu fais |
 |---|---|---|---|
-| 1 | **Masses** | Les 2 ou 3 grandes zones sombres | Les esquisser très légèrement, sans détail |
-| 2 | **Enveloppe** | Rectangle du sujet, axes, repères au tiers, enveloppe en lignes droites, et le rapport hauteur / largeur | Poser les proportions générales |
-| 3 | **Grandes formes** | Les contours principaux en traits épais | Simplifier en formes géométriques |
+| 1 | **Masses** | Les grandes zones sombres, en 2 tons (sombre, très sombre) | Les esquisser très légèrement, sans détail |
+| 2 | **Enveloppe** | Rectangle du sujet, axes, repères au tiers, silhouette du sujet en lignes droites, et le rapport hauteur / largeur | Poser les proportions générales |
+| 3 | **Grandes formes** | Seulement les grands contours, sans les petits traits | Simplifier en formes géométriques |
 | 4 | **Valeurs** | 4 niveaux, du plus foncé au blanc du papier | Placer les ombres et les lumières |
 | 5 | **Contours** | Un trait plus précis | Affiner et corriger les proportions |
 | 6 | **Détails** | Tous les petits traits | Finitions et textures |
 | 7 | **Original** | L'image d'origine | Comparer et renforcer les contrastes |
 
+**Alerte de qualité :** après l'analyse, si la photo manque de contraste ou si le sujet se détache mal du fond, une fenêtre te prévient. **Préparer l'image** ouvre la préparation avec le **Contraste auto** déjà activé : ajuste, puis touche **Refaire l'analyse**.
+
+**Refaire l'analyse :** à tout moment, la chip **Contraste et réanalyse** du panneau des étapes ouvre la préparation. Change le contraste ou le recadrage, puis **Refaire l'analyse** : tu restes sur l'étape où tu étais.
+
 **Options de l'assistant :**
 - **Détail (1 à 9)** : plus ou moins de traits pour les étapes Grandes formes, Contours et Détails (et pour le filtre Contours).
-- **Original dessous** : affiche la photo en léger fond sous chaque étape.
+- **Photo dessous** (activé par défaut) : la photo reste visible sous chaque étape, pour comprendre ce que montrent les traits. Désactive-le pour ne voir que l'analyse.
 
-> L'analyse fonctionne au mieux quand le sujet se détache bien du fond. Sur une photo très chargée, l'enveloppe peut être approximative : recadre au plus près du sujet avant d'analyser.
+> L'analyse fonctionne au mieux quand le sujet se détache bien du fond et que la photo est contrastée. Sur une photo chargée ou terne, recadre au plus près du sujet et active le **Contraste auto** avant d'analyser.
 
 ---
 
@@ -206,13 +220,13 @@ Les **12 dernières images** sont conservées, chacune avec sa préparation. Au-
 
 | Réglage | Où | Options |
 |---|---|---|
-| Opacité | Curseur de la barre, appui long, ou bord droit | 0 à 100 % |
-| Filtre | Plus › Filtre | Normal, N&B, Contraste, Inversé, Contours |
+| Opacité | Appui long sur l'image : curseur à droite | 0 à 100 % |
+| Filtre | Bulle ••• › Filtre | Normal, N&B, Contraste, Inversé, Contours |
 | Grille | Chip **Grille** | Aucune, 3×3, 4×4, 6×6 |
-| Couleur du trait | Chip couleur | Noir, Rouge, Bleu, Blanc |
+| Trait | Chip **Trait** | Couleur des traits dessinés par l'appli (étapes, contours, grille, repères) : noir, rouge, bleu, blanc |
 | Repères | Chip **Repères** | Oui / Non |
-| Miroir | Plus › Miroir | Retourne l'image horizontalement |
-| Centrer | Plus › Centrer | Remet l'image au centre, à sa taille d'origine |
+| Miroir | Bulle ••• › Miroir | Retourne l'image horizontalement |
+| Centrer | Bulle ••• › Centrer | Remet l'image au centre, à sa taille d'origine |
 
 Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 
@@ -254,6 +268,7 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 **La caméra reste noire ou est refusée**
 - Vérifie que l'adresse commence par **https://**.
 - Dans Safari : **aA › Réglages du site web › Caméra › Autoriser**.
+- Dans Brave ou Chrome : **Réglages de l'iPhone › Brave (ou Chrome) › Caméra** doit être activé.
 - Ferme complètement l'appli, puis rouvre-la.
 
 **L'écran se met en veille pendant que je dessine**
@@ -265,9 +280,13 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 **Mes images ont disparu**
 - Le stockage de Safari a sûrement été vidé (nettoyage des données, manque d'espace). Il n'y a pas encore d'export de la galerie.
 
-**Le tutoriel ne s'affiche plus**
-- Touche la chip **?** dans la barre.
+**Grille, Trait, Repères ou Figer ne font rien**
+- Ces réglages s'appliquent à une image : ajoute d'abord une image avec **Images**.
 
+**Le tutoriel ne s'affiche plus**
+- Touche la **bulle ••• › Aide**.
+
+---
 
 ## Structure du projet
 
