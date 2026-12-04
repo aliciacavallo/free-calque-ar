@@ -68,7 +68,10 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
 .chip{appearance:none;border:1px solid var(--line);background:var(--soft);color:var(--on-surface);border-radius:999px;min-height:36px;padding:0 12px;font:600 13px var(--font);display:flex;align-items:center;gap:6px;cursor:pointer}
 .chip.on{background:var(--text);border-color:var(--on-surface)}
 .chip b{width:12px;height:12px;border-radius:50%;border:1px solid var(--on-surface)}
-.tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#more{position:fixed;z-index:13;right:calc(14px + env(safe-area-inset-right));bottom:120px;width:56px;height:56px;border-radius:50%;border:1px solid rgba(58,46,5,.35);background:rgba(203,166,44,.72);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#more svg{width:26px;height:26px}
+#more[hidden]{display:none}
 .ic{appearance:none;border:1px solid var(--line);background:var(--soft);color:var(--on-surface);border-radius:var(--r-btn);min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--font);cursor:pointer;white-space:nowrap;overflow:hidden}
 .ic.on{background:var(--text);border-color:var(--on-surface)}
 .ic:disabled{opacity:.4}
@@ -111,7 +114,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
 /* Menu en arc */
 #radial{position:fixed;inset:0;z-index:30;display:none}
 #radial.show{display:block}
-#radial .rbg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+#radial .rbg{position:absolute;inset:0;background:rgba(0,0,0,.35);cursor:pointer}
 .rb{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px solid var(--on-surface);background:var(--surface);color:var(--on-surface);font:700 11px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer;animation:pop .28s cubic-bezier(.2,.9,.3,1.25) backwards;animation-delay:var(--d)}
 .rb.on{background:var(--text)}
 .rb b{width:18px;height:18px;border-radius:50%;border:1px solid var(--on-surface)}
@@ -119,7 +122,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
 @keyframes pop{from{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2) rotate(-90deg);opacity:0}}
 
 /* Fenêtres */
-.modal{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6)}
+.modal{cursor:default;position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6)}
 .modal.show{display:flex}
 .card{width:min(360px,100%);background:var(--surface);color:var(--on-surface);border-radius:22px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-size:21px;line-height:1.15}
@@ -237,14 +240,9 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
   </div>
   <div class="chips">
     <button class="chip" id="grid">Grille : non</button>
-    <button class="chip" id="color"><b id="cdot"></b><span id="cname">Rouge</span></button>
+    <button class="chip" id="color" aria-label="Couleur des traits (étapes, contours, grille, repères)"><b id="cdot"></b><span id="cname">Trait : rouge</span></button>
     <button class="chip" id="marksb">Repères : oui</button>
     <button class="chip" id="help" aria-label="Revoir le tutoriel">?</button>
-  </div>
-  <div class="row">
-    <label for="op">Opacité</label>
-    <input type="range" id="op" min="0" max="100" value="60">
-    <output id="opv">60 %</output>
   </div>
   <div class="tools">
     <button class="ic" id="pick"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Images</button>
@@ -252,13 +250,14 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
     <button class="ic" id="freeze" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Figer</button>
     <button class="ic" id="compare"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m7 10-2 2 2 2M17 10l2 2-2 2"/></svg>Comparer</button>
     <button class="ic" id="undo" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Annuler</button>
-    <button class="ic" id="more"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
   </div>
 </div>
 
-<div id="vop" aria-hidden="true">
+<button id="more" aria-label="Plus d’options"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+
+<div id="vop">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
-  <div class="vt" id="vtrack"><div class="vf" id="vfill"></div></div>
+  <div class="vt" id="vtrack" role="slider" tabindex="0" aria-label="Opacité de l’image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div class="vf" id="vfill"></div></div>
   <span id="vopv">60 %</span>
 </div>
 
@@ -275,7 +274,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
 </div>
 
 <div class="modal" id="busy" role="alertdialog" aria-live="assertive">
-  <div class="card"><div class="ring"></div><p><strong>Analyse de l’image en cours…</strong></p></div>
+  <div class="card"><div class="ring"></div><p><strong id="busyText">Analyse de l’image en cours…</strong></p></div>
 </div>
 
 <div class="modal" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT">
@@ -344,7 +343,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
   <p><strong>Tourne ton téléphone à la verticale</strong><br>Le mode paysage n’est pas disponible.</p>
 </div>
 
-<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="file" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
 <!-- Analyse d'image : exécutée dans un Worker pour ne pas figer l'écran -->
 <script type="text/js-worker" id="wsrc">
@@ -511,6 +510,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const cam = $('cam'), cv = $('overlay'), ctx = cv.getContext('2d'), mk = $('marks'), mctx = mk.getContext('2d');
 const layer = $('layer'), lwrap = $('lwrap'), stage = $('stage'), frz = $('frz');
 const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+const vop = $('vop'), vt = $('vtrack');
 const WK = new Function($('wsrc').textContent + '\nreturn { thresh };')();
 
 let stream = null, track = null, torchOn = false, wake = null;
@@ -523,7 +523,7 @@ const filters = [
 const colors = [['Noir', [17, 17, 17]], ['Rouge', [229, 57, 53]], ['Bleu', [30, 136, 229]], ['Blanc', [255, 255, 255]]];
 const GRIDS = [0, 3, 4, 6];
 const DEF_PREP = { rot: 0, crop: { x: 0, y: 0, w: 1, h: 1 }, b: 1, c: 1, s: 1 };
-let fi = 0, ci = 1, gridN = 0, marks = true, under = false, detail = 5;
+let opacity = 60, fi = 0, ci = 1, gridN = 0, marks = true, under = false, detail = 5;
 let orig = null, src = null, A = null, MS = null;
 let assistOn = false, step = 0;
 let gallery = [], cur = null;
@@ -553,8 +553,24 @@ const store = {
   },
   get(k) { return this.tx('readonly', s => s.get(k)); },
   set(k, v) { return this.tx('readwrite', s => s.put(v, k)); },
-  del(k) { return this.tx('readwrite', s => s.delete(k)); }
+  del(k) { mem.delete(k); return this.tx('readwrite', s => s.delete(k)); },
+  async setBlob(k, blob) {
+    mem.set(k, blob);
+    try {
+      const buf = blob.arrayBuffer ? await blob.arrayBuffer() : await new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(blob);
+      });
+      return !!(await this.set(k, { type: blob.type || 'image/jpeg', buf }));
+    } catch (e) { return false; }
+  },
+  async getBlob(k) {
+    const r = await this.get(k);
+    if (r instanceof Blob) return r;
+    if (r && r.buf) return new Blob([r.buf], { type: r.type || 'image/jpeg' });
+    return mem.get(k) || null;
+  }
 };
+const mem = new Map();   // copie en mémoire si le stockage du navigateur échoue
 function readState() { try { return JSON.parse(localStorage.getItem('calque-state')) || null; } catch (e) { return null; } }
 let saveT;
 function saveState() {
@@ -568,6 +584,10 @@ function saveState() {
   }, 300);
 }
 
+function busy(text) {
+  if (text) { $('busyText').textContent = text; $('busy').classList.add('show'); }
+  else $('busy').classList.remove('show');
+}
 /* ---------- Outils image ---------- */
 function decode(blob) {
   return new Promise((res, rej) => {
@@ -655,22 +675,26 @@ function showErr(t) { const e = $('err'); e.textContent = t; e.hidden = false; }
 async function keepAwake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) keepAwake(); });
 function hasTorch() { try { return !!(track && track.getCapabilities && track.getCapabilities().torch); } catch (e) { return false; } }
-function firstImage() { if (gallery.length) openGallery(); else $('file').click(); }
+function firstImage() { openGallery(); }
 
 /* ---------- Galerie ---------- */
 async function loadGallery() {
   gallery = (await store.get('gallery')) || [];
   if (!gallery.length) {
-    const old = await store.get('image');      // ancienne version : une seule image
+    const old = await store.getBlob('image');  // ancienne version : une seule image
     if (old) { await addBlob(old); await store.del('image'); }
   }
 }
 const saveGallery = () => store.set('gallery', gallery);
+let storageWarned = false;
 async function addBlob(blob) {
-  const im = await decode(blob);
+  let im;
+  try { im = await decode(blob); } catch (e) { throw new Error('decode'); }
   const big = await toBlob(scaled(im, 2000), 'image/jpeg', .9), th = await toBlob(scaled(im, 260), 'image/jpeg', .8);
+  if (!big || !th) throw new Error('encode');
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await store.set('img:' + id, big); await store.set('th:' + id, th);
+  const ok = (await store.setBlob('img:' + id, big)) & (await store.setBlob('th:' + id, th));
+  if (!ok && !storageWarned) { storageWarned = true; setTimeout(() => hint('Image affichée mais non enregistrée : stockage indisponible', 4000), 2600); }
   gallery.unshift({ id, prep: clone(DEF_PREP), analyzed: false, t: Date.now() });
   while (gallery.length > 12) { const o = gallery.pop(); store.del('img:' + o.id); store.del('th:' + o.id); }
   await saveGallery();
@@ -678,8 +702,9 @@ async function addBlob(blob) {
 }
 async function openEntry(id, fresh) {
   const meta = gallery.find(e => e.id === id); if (!meta) return;
-  const blob = await store.get('img:' + id); if (!blob) return;
-  try { orig = await decode(blob); } catch (e) { hint('Image illisible', 2200); return; }
+  const blob = await store.getBlob('img:' + id);
+  if (!blob) { hint('Image introuvable : ajoute-la à nouveau', 3000); return; }
+  try { orig = await decode(blob); } catch (e) { hint('Image illisible', 2600); return; }
   cur = id; try { localStorage.setItem('calque-cur', id); } catch (e) {}
   applyPrep(meta.prep);
   hist.length = 0; frozen = false;
@@ -691,22 +716,23 @@ async function openEntry(id, fresh) {
   } else st.flip = 1;
   render();
   if (fresh) $('ask').classList.add('show');
-  else if (meta.analyzed) analyse(sv && sv.id === id ? sv : { assistOn: true, step: 0 });
+  else if (meta.analyzed) setTimeout(() =>  analyse(sv && sv.id === id ? sv : { assistOn: true, step: 0 }), 0);
 }
 const thumbs = [];
 async function openGallery() {
   thumbs.splice(0).forEach(u => URL.revokeObjectURL(u));
-  let html = '<button class="th add" id="gAdd"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>';
+  let html = '<label class="th add" id="gAdd" for="file" role="button" tabindex="0"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</label>';
   for (let i = 0; i < gallery.length; i++) {
-    const e = gallery[i], b = await store.get('th:' + e.id);
+    const e = gallery[i], b = await store.getBlob('th:' + e.id);
     const u = b ? URL.createObjectURL(b) : ''; if (u) thumbs.push(u);
     html += `<div class="th${e.id === cur ? ' cur' : ''}" data-id="${e.id}" role="button" tabindex="0" aria-label="Image ${i + 1}"><img src="${u}" alt=""><button class="del" data-del="${e.id}" aria-label="Supprimer l’image ${i + 1}">×</button></div>`;
   }
+  if (!gallery.length) html += '<p style="grid-column:span 2;margin:0;align-self:center;font-size:14px">Aucune image pour l’instant. Touche « Ajouter » pour en choisir une.</p>';
   $('galGrid').innerHTML = html;
   $('gal').classList.add('show');
 }
 $('galGrid').addEventListener('click', async e => {
-  if (e.target.closest('#gAdd')) { $('file').click(); return; }
+  if (e.target.closest('#gAdd')) return; // le label ouvre le sélecteur tout seul
   const del = e.target.closest('.del');
   if (del) {
     e.stopPropagation();
@@ -724,11 +750,25 @@ $('galGrid').addEventListener('click', async e => {
   if (th) { $('gal').classList.remove('show'); if (th.dataset.id !== cur) await openEntry(th.dataset.id, false); }
 });
 $('galClose').addEventListener('click', () => $('gal').classList.remove('show'));
+$('gal').style.cursor = 'pointer';
+$('gal').addEventListener('click', e => { if (e.target === $('gal')) $('gal').classList.remove('show'); });
+$('gal').querySelector('.card').style.cursor = 'default';
 $('file').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
   $('gal').classList.remove('show');
-  try { const id = await addBlob(f); await openEntry(id, true); }
-  catch (err) { hint('Impossible d’ouvrir cette image', 2400); }
+  busy('Import de l’image…');
+  try {
+    const id = await addBlob(f);
+    await openEntry(id, true);
+  } catch (err) {
+    const m = err && err.message;
+    hint(m === 'decode' ? 'Format non lu. Essaie une capture d’écran ou une photo JPEG.'
+       : m === 'encode' ? 'Image trop lourde à traiter, essaie une autre photo.'
+       : 'Import impossible, réessaie.', 4500);
+  } finally {
+    busy(false);
+    e.target.value = '';   // on vide seulement après lecture (Safari)
+  }
 });
 
 /* ---------- Proposition d'analyse ---------- */
@@ -743,7 +783,7 @@ function analyse(restore) {
   try {
     if (!worker) worker = new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent], { type: 'text/javascript' })));
   } catch (e) { hint('Analyse impossible sur ce navigateur', 2600); return; }
-  $('busy').classList.add('show');
+  busy('Analyse de l’image en cours…');
   const d = src.getContext('2d').getImageData(0, 0, src.width, src.height);
   worker.onmessage = e => {
     if (my !== job) return;
@@ -885,7 +925,7 @@ function updateUI() {
   $('undo').disabled = !hist.length;
   $('grid').textContent = 'Grille : ' + (gridN ? gridN + '×' + gridN : 'non');
   $('marksb').textContent = 'Repères : ' + (marks ? 'oui' : 'non');
-  $('cname').textContent = colors[ci][0];
+  $('cname').textContent = 'Trait : ' + colors[ci][0].toLowerCase();
   $('cdot').style.background = `rgb(${colors[ci][1]})`;
 }
 function go(dir) { step = clamp(step + dir, 0, LAST); render(); }
@@ -898,6 +938,7 @@ $('assist').addEventListener('click', () => {
   if (A) { assistOn = !assistOn; render(); } else openPrep();
 });
 $('freeze').addEventListener('click', () => {
+  if (needImage()) return;
   frozen = !frozen; render();
   hint(frozen ? 'Image figée : position, zoom et rotation bloqués' : 'Image libre', 2000);
 });
@@ -935,22 +976,23 @@ $('mprev').addEventListener('click', () => go(-1));
 $('mnext').addEventListener('click', () => go(1));
 $('under').addEventListener('click', () => { under = !under; render(); });
 $('detail').addEventListener('input', e => { detail = +e.target.value; $('detv').textContent = detail; requestAnimationFrame(render); });
-$('grid').addEventListener('click', e => openRadial(e.currentTarget,
+function needImage() { if (src) return false; hint('Ajoute d’abord une image avec « Images »', 2400); return true; }
+$('grid').addEventListener('click', e => !needImage() && openRadial(e.currentTarget,
   GRIDS.map(n => ({ label: n ? n + '×' + n : 'Aucune' })), GRIDS.indexOf(gridN), i => { gridN = GRIDS[i]; render(); }));
-$('color').addEventListener('click', e => openRadial(e.currentTarget,
+$('color').addEventListener('click', e => !needImage() && openRadial(e.currentTarget,
   colors.map(c => ({ label: c[0], sw: `rgb(${c[1]})` })), ci, i => { ci = i; render(); }));
-$('marksb').addEventListener('click', () => { marks = !marks; render(); });
+$('marksb').addEventListener('click', () => { if (needImage()) return; marks = !marks; render(); });
 
 /* ---------- Opacité ---------- */
 function setOp(v) {
   v = Math.round(clamp(v, 0, 100));
   cv.style.opacity = cmpFull ? 1 : v / 100;
-  $('op').value = v;
-  $('opv').textContent = $('vopv').textContent = v + ' %';
+  opacity = v;
+  $('vopv').textContent = v + ' %';
+  vt.setAttribute('aria-valuenow', v); vt.setAttribute('aria-valuetext', v + ' %');
   $('vfill').style.height = v + '%';
   try { localStorage.setItem('calque-op', v); } catch (e) {}
 }
-$('op').addEventListener('input', e => setOp(+e.target.value));
 
 /* ---------- Menu en arc ---------- */
 const rad = $('radial');
@@ -1002,7 +1044,7 @@ stage.addEventListener('pointerdown', e => {
       lpT = null;
       if (pts.size !== 1 || consumed) return;
       consumed = true; Object.assign(st, pending); apply(); g = null;
-      opDrag = { y: [...pts.values()][0].y, v: +$('op').value };
+      opDrag = { y: [...pts.values()][0].y, v: opacity };
       showVop(); navigator.vibrate?.(10);
     }, 450);
   } else { clearTimeout(lpT); lpT = null; edgeX = null; }
@@ -1014,7 +1056,7 @@ stage.addEventListener('pointermove', e => {
   if (lpT && Math.hypot(p.x - lpStart.x, p.y - lpStart.y) > 12) { clearTimeout(lpT); lpT = null; }
   if (opDrag) { setOp(opDrag.v - (p.y - opDrag.y) / 2.5); showVop(); return; }
   if (edgeX !== null) {
-    if (p.x - edgeX < -30) { consumed = true; edgeX = null; opDrag = { y: p.y, v: +$('op').value }; showVop(); }
+    if (p.x - edgeX < -30) { consumed = true; edgeX = null; opDrag = { y: p.y, v: opacity }; showVop(); }
     return;
   }
   if (frozen || consumed || !g) return;
@@ -1042,7 +1084,6 @@ stage.addEventListener('wheel', e => {
 }, { passive: false });
 addEventListener('gesturestart', e => e.preventDefault());
 
-const vop = $('vop'), vt = $('vtrack');
 let vopT;
 function showVop() {
   if (!src) return;
@@ -1051,7 +1092,17 @@ function showVop() {
 }
 function vopSet(e) { const b = vt.getBoundingClientRect(); setOp((1 - (e.clientY - b.top) / b.height) * 100); showVop(); }
 vt.addEventListener('pointerdown', e => { vt.setPointerCapture(e.pointerId); vopSet(e); });
+vt.addEventListener('keydown', e => {
+  const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+  if (d) { e.preventDefault(); setOp(opacity + d); showVop(); }
+});
+vt.addEventListener('focus', showVop);
 vt.addEventListener('pointermove', e => { if (vt.hasPointerCapture(e.pointerId)) vopSet(e); });
+
+/* ---------- Bulle « Plus » : toujours juste au-dessus de la barre ---------- */
+function placeFab() { $('more').style.bottom = ($('bar').offsetHeight + 12) + 'px'; }
+try { new ResizeObserver(placeFab).observe($('bar')); } catch (e) { setInterval(placeFab, 500); }
+addEventListener('resize', placeFab);
 
 /* ---------- Panneau repliable ---------- */
 function setCollapsed(v) {
@@ -1163,18 +1214,18 @@ function openCompare() {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.drawImage(cam, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k);
   frz.style.display = 'block'; cmpOn = true;
-  $('cmp').classList.add('show'); $('bar').style.display = 'none'; vop.classList.remove('show');
+  $('cmp').classList.add('show'); $('bar').style.display = 'none'; $('more').hidden = true; vop.classList.remove('show');
   setWipe(W / 2); updateUI();
   hint('Glisse la ligne pour comparer', 2200);
 }
 function setWipe(x) { x = clamp(x, 0, innerWidth); $('wipe').style.left = x + 'px'; lwrap.style.clipPath = `inset(0 0 0 ${x}px)`; }
 function closeCompare() {
   cmpOn = false; cmpFull = false; $('cfull').classList.remove('on');
-  frz.style.display = 'none'; $('cmp').classList.remove('show'); $('bar').style.display = '';
-  lwrap.style.clipPath = ''; setOp(+$('op').value); updateUI();
+  frz.style.display = 'none'; $('cmp').classList.remove('show'); $('bar').style.display = ''; $('more').hidden = false;
+  lwrap.style.clipPath = ''; setOp(opacity); updateUI();
 }
 $('cclose').addEventListener('click', closeCompare);
-$('cfull').addEventListener('click', () => { cmpFull = !cmpFull; $('cfull').classList.toggle('on', cmpFull); setOp(+$('op').value); });
+$('cfull').addEventListener('click', () => { cmpFull = !cmpFull; $('cfull').classList.toggle('on', cmpFull); setOp(opacity); });
 const wp = $('wipe');
 wp.addEventListener('pointerdown', e => { wp.setPointerCapture(e.pointerId); setWipe(e.clientX); });
 wp.addEventListener('pointermove', e => { if (wp.hasPointerCapture(e.pointerId)) setWipe(e.clientX); });
@@ -1204,12 +1255,12 @@ const TUTO = [
   ['prep', 'Prépare et analyse', 'Recadre, ajuste le contraste, puis lance l’analyse si tu veux dessiner par étapes. C’est facultatif.'],
   ['hand', 'Place l’image', '1 doigt pour déplacer, 2 doigts pour zoomer et tourner. « Annuler » revient en arrière.'],
   ['marks', 'Repères, puis Figer', 'Recopie les croix au crayon sur ta feuille, puis touche « Figer » : zoom, position et rotation sont bloqués.'],
-  ['opacity', 'Règle l’opacité', 'Appui long sur l’écran puis glisse vers le haut ou le bas. Ou glisse depuis le bord droit.'],
-  ['steps', 'Dessine par étapes', 'Touche la flèche pour replier le panneau. Les petites flèches en haut changent d’étape.'],
+  ['opacity', 'Règle l’opacité', 'Fais un appui long sur l’écran : le curseur apparaît à droite. Glisse vers le haut ou le bas.'],
+  ['steps', 'Dessine par étapes', 'Touche la flèche pour replier le panneau. La bulle en bas à droite donne accès à Préparer, Filtre, Miroir et Centrer.'],
   ['compare', 'Compare', '« Comparer » fige la caméra : glisse la ligne pour voir ton dessin avec et sans le modèle.']
 ];
 let ti = 0;
-function tutoDone() { try { return localStorage.getItem('calque-tuto') === '2'; } catch (e) { return false; } }
+function tutoDone() { try { return localStorage.getItem('calque-tuto') === '3'; } catch (e) { return false; } }
 function openTuto() { ti = 0; drawTuto(); $('tuto').classList.add('show'); $('tnext').focus(); }
 function drawTuto() {
   const [ic, t, x] = TUTO[ti];
@@ -1221,7 +1272,7 @@ function drawTuto() {
 }
 function closeTuto() {
   $('tuto').classList.remove('show');
-  try { localStorage.setItem('calque-tuto', '2'); } catch (e) {}
+  try { localStorage.setItem('calque-tuto', '3'); } catch (e) {}
   if (!src) firstImage();
 }
 $('tnext').addEventListener('click', () => { if (ti < TUTO.length - 1) { ti++; drawTuto(); } else closeTuto(); });
