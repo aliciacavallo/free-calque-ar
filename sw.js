@@ -1,6 +1,6 @@
 // Calque AR : fonctionne hors ligne une fois ouvert une première fois.
 // Change le numéro de version à chaque mise à jour du site pour forcer le rafraîchissement.
-const CACHE = 'calque-ar-v1';
+const CACHE = 'calque-ar-v3';
 const FILES = [
   './',
   'index.html',
