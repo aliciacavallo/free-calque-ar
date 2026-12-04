@@ -26,7 +26,6 @@ L'appli fonctionne dans Safari et s'installe sur l'écran d'accueil comme une vr
 - [Confidentialité](#confidentialité)
 - [Limites connues](#limites-connues)
 - [Dépannage](#dépannage)
-- [Mise en ligne et mise à jour](#mise-en-ligne-et-mise-à-jour)
 - [Structure du projet](#structure-du-projet)
 
 ---
@@ -269,40 +268,6 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 **Le tutoriel ne s'affiche plus**
 - Touche la chip **?** dans la barre.
 
----
-
-## Mise en ligne et mise à jour
-
-### Héberger sur GitHub Pages
-
-1. Crée un dépôt **public** (par exemple `calque-ar`).
-2. Dépose à la racine : `index.html`, `manifest.webmanifest`, `sw.js` et le dossier `icons/`.
-3. **Settings › Pages** : source **Deploy from a branch**, branche `main`, dossier `/ (root)`.
-4. Après une minute ou deux : `https://TON-PSEUDO.github.io/calque-ar/`
-
-### Mettre à jour
-
-1. Remplace les fichiers modifiés dans le dépôt.
-2. Dans `sw.js`, change le numéro de version :
-   ```js
-   const CACHE = 'calque-ar-v1'; // → 'calque-ar-v2', puis v3…
-   ```
-3. Ferme et rouvre l'appli sur le téléphone pour récupérer la nouvelle version.
-
-### Personnaliser les couleurs
-
-Toutes les couleurs sont regroupées au début de `index.html` :
-
-```css
---accent:#ffd23f;      /* principale */
---text:#F8F8F3;        /* texte clair, fond des éléments actifs */
---bg:#000;             /* fond */
---err:#ff8a80;         /* erreur */
---surface:#CBA62C;     /* barre, boutons flottants, fenêtres */
---on-surface:#3A2E05;  /* texte sur --surface */
-```
-
----
 
 ## Structure du projet
 
