@@ -231,7 +231,10 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
     </div>
     <div class="dots" id="dots"></div>
     <p id="tip"></p>
-    <div class="chips"><button class="chip" id="under">Original dessous : non</button></div>
+    <div class="chips">
+      <button class="chip" id="under">Photo dessous : oui</button>
+      <button class="chip" id="redo">Contraste et réanalyse</button>
+    </div>
   </div>
   <div class="row" id="detailRow">
     <label for="detail">Détail</label>
@@ -242,7 +245,6 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
     <button class="chip" id="grid">Grille : non</button>
     <button class="chip" id="color" aria-label="Couleur des traits (étapes, contours, grille, repères)"><b id="cdot"></b><span id="cname">Trait : rouge</span></button>
     <button class="chip" id="marksb">Repères : oui</button>
-    <button class="chip" id="help" aria-label="Revoir le tutoriel">?</button>
   </div>
   <div class="tools">
     <button class="ic" id="pick"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Images</button>
@@ -289,6 +291,18 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
   </div>
 </div>
 
+<div class="modal" id="warn" role="dialog" aria-modal="true" aria-labelledby="warnT">
+  <div class="card">
+    <svg class="big" viewBox="0 0 56 56"><path d="M28 8 4 48h48z"/><path d="M28 22v12M28 40h.01"/></svg>
+    <h2 id="warnT">L’analyse risque d’être imprécise</h2>
+    <p id="warnText" style="white-space:pre-line"></p>
+    <div class="foot">
+      <button class="tbtn" id="warnNo">Continuer</button>
+      <button class="tbtn main" id="warnYes">Préparer l’image</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="gal" role="dialog" aria-modal="true" aria-labelledby="galT">
   <div class="card">
     <div class="gh"><h2 id="galT">Mes images</h2><button class="tbtn" id="galClose">Fermer</button></div>
@@ -312,6 +326,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--on-surface);min-width:0}
   <div class="pctl">
     <div class="pbtns">
       <button class="chip" id="pRot">Pivoter ↻</button>
+      <button class="chip" id="pAuto">Contraste auto</button>
       <button class="chip" id="pBw">Noir et blanc</button>
       <button class="chip" id="pFull">Recadrage : tout</button>
     </div>
@@ -449,50 +464,179 @@ function simplify(hl, minA, maxN) {
   }
   return h;
 }
-function shapeOf(mask, w, h) {
-  const xs = new Uint32Array(w), ys = new Uint32Array(h); let n = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) { xs[x]++; ys[y]++; n++; }
-  if (n < 20) return null;
-  const trim = (hist, len) => {
-    let a = 0, acc = 0; while (a < len && (acc += hist[a]) < n * .01) a++;
-    let b = len - 1; acc = 0; while (b > 0 && (acc += hist[b]) < n * .01) b--;
-    return [a, b];
-  };
-  const [x0, x1] = trim(xs, w), [y0, y1] = trim(ys, h), pts = [];
-  for (let y = y0; y <= y1; y += 2) {
-    let L = -1, R = -1, c = 0;
-    for (let x = x0; x <= x1; x++) if (mask[y * w + x]) { if (L < 0) L = x; R = x; c++; }
-    if (c > 2) { pts.push([L, y]); pts.push([R, y]); }
+/* Zones connectées (conn8 pour les traits fins) */
+function components(mask, w, h, conn8) {
+  const lab = new Int32Array(w * h), stack = new Int32Array(w * h), comps = [];
+  let n = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i] || lab[i]) continue;
+    n++; let sp = 0; stack[sp++] = i; lab[i] = n;
+    let area = 0, sx = 0, sy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+    while (sp) {
+      const j = stack[--sp], x = j % w, y = (j / w) | 0;
+      area++; sx += x; sy += y;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || (!conn8 && dx && dy)) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const k = ny * w + nx;
+        if (mask[k] && !lab[k]) { lab[k] = n; stack[sp++] = k; }
+      }
+    }
+    comps.push({ id: n, area, cx: sx / area, cy: sy / area, x0, x1, y0, y1 });
   }
-  if (pts.length < 3) return null;
-  return { x0, y0, x1, y1, hull: simplify(convexHull(pts), (x1 - x0) * (y1 - y0) * .004, 9), frac: n / (w * h) };
+  return { lab, comps };
 }
+/* Ne garde que les traits assez longs */
+function clean(mask, w, h, minLen) {
+  const { lab, comps } = components(mask, w, h, true), keep = new Uint8Array(comps.length + 1);
+  for (const c of comps) keep[c.id] = Math.max(c.x1 - c.x0, c.y1 - c.y0) >= minLen ? 1 : 0;
+  const out = new Uint8Array(w * h);
+  for (let i = 0; i < out.length; i++) if (lab[i] && keep[lab[i]]) out[i] = 1;
+  return out;
+}
+/* Lisse les bords d'un masque */
+function smooth(mask, w, h, r) {
+  const f = new Float32Array(w * h); for (let i = 0; i < f.length; i++) f[i] = mask[i];
+  const b = blur(f, w, h, r), out = new Uint8Array(w * h);
+  for (let i = 0; i < out.length; i++) out[i] = b[i] > .5 ? 1 : 0;
+  return out;
+}
+/* Bouche les trous qui ne touchent pas le bord (jusqu'à maxArea pixels) */
+function fillHoles(mask, w, h, maxArea) {
+  const inv = new Uint8Array(w * h); for (let i = 0; i < inv.length; i++) inv[i] = mask[i] ? 0 : 1;
+  const { lab, comps } = components(inv, w, h, false), fill = new Uint8Array(comps.length + 1);
+  for (const c of comps) fill[c.id] = c.area <= maxArea && c.x0 > 0 && c.y0 > 0 && c.x1 < w - 1 && c.y1 < h - 1 ? 1 : 0;
+  const out = mask.slice();
+  for (let i = 0; i < out.length; i++) if (inv[i] && fill[lab[i]]) out[i] = 1;
+  return out;
+}
+/* Supprime les miettes et bouche les petits trous */
+function tidy(mask, w, h, minArea) {
+  const { lab, comps } = components(mask, w, h, false), ok = new Uint8Array(comps.length + 1);
+  for (const c of comps) ok[c.id] = c.area >= minArea ? 1 : 0;
+  const out = new Uint8Array(w * h);
+  for (let i = 0; i < out.length; i++) if (lab[i] && ok[lab[i]]) out[i] = 1;
+  return fillHoles(out, w, h, minArea);
+}
+/* Suit le contour extérieur d'une forme */
+function trace(m, w, h) {
+  let start = -1; for (let i = 0; i < w * h; i++) if (m[i]) { start = i; break; }
+  if (start < 0) return [];
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
+  let x = start % w, y = (start / w) | 0, d = 0, guard = 0;
+  const sx = x, sy = y, pts = [[x, y]];
+  do {
+    let found = false;
+    for (let k = 0; k < 8; k++) {
+      const nd = (d + 6 + k) % 8, nx = x + D[nd][0], ny = y + D[nd][1];
+      if (at(nx, ny)) { x = nx; y = ny; d = nd; found = true; break; }
+    }
+    if (!found) break;
+    pts.push([x, y]);
+  } while ((x !== sx || y !== sy) && ++guard < w * h * 2);
+  return pts;
+}
+/* Simplifie une ligne en segments droits */
+function rdp(p, eps) {
+  if (p.length < 3) return p;
+  const a = p[0], b = p[p.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  let md = 0, mi = 0;
+  for (let i = 1; i < p.length - 1; i++) {
+    const d = Math.abs(dy * (p[i][0] - a[0]) - dx * (p[i][1] - a[1])) / L;
+    if (d > md) { md = d; mi = i; }
+  }
+  if (md <= eps) return [a, b];
+  return rdp(p.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(p.slice(mi), eps));
+}
+function polygon(pts, eps) {
+  if (pts.length < 8) return pts;
+  let fi = 0, fd = 0;
+  for (let i = 1; i < pts.length; i++) { const d = (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2; if (d > fd) { fd = d; fi = i; } }
+  return rdp(pts.slice(0, fi + 1), eps).slice(0, -1).concat(rdp(pts.slice(fi).concat([pts[0]]), eps).slice(0, -1));
+}
+/* Sujet : la zone la plus grande et la plus centrale, contour en lignes droites */
+function subject(cand, w, h) {
+  const M = Math.max(w, h), N = w * h;
+  const m = tidy(smooth(cand, w, h, M / 80), w, h, N * .004);
+  const { lab, comps } = components(m, w, h, false);
+  let best = null, bs = 0;
+  for (const c of comps) {
+    const borders = (c.x0 <= 1) + (c.y0 <= 1) + (c.x1 >= w - 2) + (c.y1 >= h - 2);
+    const dc = Math.hypot((c.cx - w / 2) / w, (c.cy - h / 2) / h);
+    const sc = c.area * (1 - Math.min(.9, dc * 1.4)) * (borders >= 3 ? .25 : 1);
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  if (!best) return null;
+  const one = new Uint8Array(N); for (let i = 0; i < N; i++) if (lab[i] === best.id) one[i] = 1;
+  const filled = fillHoles(one, w, h, Infinity);
+  const k = Math.min(1, 220 / M), sw = Math.max(2, Math.round(w * k)), sh = Math.max(2, Math.round(h * k)), small = new Uint8Array(sw * sh);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++)
+    small[y * sw + x] = filled[Math.min(h - 1, Math.round(y / k)) * w + Math.min(w - 1, Math.round(x / k))];
+  const pts = trace(small, sw, sh).map(([x, y]) => [x / k, y / k]);
+  const size = Math.max(best.x1 - best.x0, best.y1 - best.y0);
+  let eps = size * .03, poly = polygon(pts, eps);
+  for (let i = 0; i < 8 && poly.length > 14; i++) { eps *= 1.4; poly = polygon(pts, eps); }
+  if (poly.length < 3) poly = [[best.x0, best.y0], [best.x1, best.y0], [best.x1, best.y1], [best.x0, best.y1]];
+  const borders = (best.x0 <= 1) + (best.y0 <= 1) + (best.x1 >= w - 2) + (best.y1 >= h - 2);
+  return { x0: best.x0, y0: best.y0, x1: best.x1, y1: best.y1, hull: poly, frac: best.area / N, borders };
+}
+const shapeOk = s => !!s && s.frac > .03 && s.frac < .85 && s.borders <= 2;
+
 function analyse(d, w, h) {
   const M = Math.max(w, h), N = w * h;
   const g = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), Bc = new Float32Array(N);
+  let mean = 0;
   for (let i = 0, j = 0; i < N; i++, j += 4) {
     R[i] = d[j]; G[i] = d[j + 1]; Bc[i] = d[j + 2];
-    g[i] = .299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2];
+    g[i] = .299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2]; mean += g[i];
   }
-  const gm = blur(g, w, h, M / 45), tm = otsu(gm), masses = new Uint8Array(N);
-  for (let i = 0; i < N; i++) masses[i] = gm[i] < tm ? 1 : 0;
+  mean /= N;
+  let v2 = 0; for (let i = 0; i < N; i++) v2 += (g[i] - mean) ** 2;
+  const pr = quantiles(g, [.05, .95]);
+  const quality = { range: pr[1] - pr[0], std: Math.sqrt(v2 / N), subjectOk: true };
+
+  /* Masses : 2 niveaux (sombre / très sombre), contours lissés, sans miettes */
+  const gm = blur(g, w, h, M / 30), t1 = otsu(gm), dark = new Uint8Array(N);
+  for (let i = 0; i < N; i++) dark[i] = gm[i] < t1 ? 1 : 0;
+  const darkC = tidy(smooth(dark, w, h, M / 70), w, h, N * .01);
+  const sub = []; for (let i = 0; i < N; i += 3) if (darkC[i]) sub.push(gm[i]);
+  const t0 = sub.length > 50 ? otsu(Float32Array.from(sub)) : 0, deep = new Uint8Array(N);
+  for (let i = 0; i < N; i++) deep[i] = darkC[i] && gm[i] < t0 ? 1 : 0;
+  const deepC = tidy(smooth(deep, w, h, M / 90), w, h, N * .006), masses = new Uint8Array(N);
+  for (let i = 0; i < N; i++) masses[i] = deepC[i] ? 2 : darkC[i] ? 1 : 0;
+
+  /* Valeurs : 4 niveaux */
   const gv = blur(g, w, h, M / 160), q = quantiles(gv, [.25, .5, .75]), values = new Uint8Array(N);
   for (let i = 0; i < N; i++) values[i] = gv[i] < q[0] ? 3 : gv[i] < q[1] ? 2 : gv[i] < q[2] ? 1 : 0;
-  const nF = nmsMag(blur(g, w, h, M / 90), w, h);
+
+  /* Contours à trois échelles (grandes formes : très lissées) */
+  const nF = nmsMag(blur(g, w, h, M / 50), w, h);
   const nL = nmsMag(blur(g, w, h, M / 300), w, h);
   const nD = nmsMag(blur(g, w, h, .8), w, h);
-  const s = M / 100, rb = blur(R, w, h, s), gb = blur(G, w, h, s), bb = blur(Bc, w, h, s);
-  const border = [];
+
+  /* Sujet : 1) différence avec la couleur du fond  2) sinon, là où il y a le plus de contours */
+  const s = M / 60, rb = blur(R, w, h, s), gb = blur(G, w, h, s), bb = blur(Bc, w, h, s), border = [];
   for (let x = 0; x < w; x += 2) border.push(x, (h - 1) * w + x);
   for (let y = 0; y < h; y += 2) border.push(y * w, y * w + w - 1);
   const med = arr => { const v = border.map(i => arr[i]).sort((a, b) => a - b); return v[v.length >> 1]; };
   const br = med(rb), bgc = med(gb), bbl = med(bb), diff = new Float32Array(N);
   for (let i = 0; i < N; i++) diff[i] = Math.min(255, Math.hypot(rb[i] - br, gb[i] - bgc, bb[i] - bbl));
-  const td = Math.max(28, otsu(diff)), subj = new Uint8Array(N);
-  for (let i = 0; i < N; i++) subj[i] = diff[i] > td ? 1 : 0;
-  let shape = shapeOf(subj, w, h);
-  if (!shape || shape.frac < .01 || shape.frac > .85) shape = shapeOf(thresh(nF, w, h, .035), w, h);
-  return { w, h, masses, values, nF, nL, nD, shape };
+  const td = Math.max(28, otsu(diff)), cand = new Uint8Array(N);
+  for (let i = 0; i < N; i++) cand[i] = diff[i] > td ? 1 : 0;
+  let shape = subject(cand, w, h);
+  if (!shapeOk(shape)) {
+    const e = thresh(nF, w, h, .03), ef = new Float32Array(N);
+    for (let i = 0; i < N; i++) ef[i] = e[i];
+    const dens = blur(ef, w, h, M / 25); let dm = 0; for (let i = 0; i < N; i++) if (dens[i] > dm) dm = dens[i];
+    const cand2 = new Uint8Array(N); for (let i = 0; i < N; i++) cand2[i] = dens[i] > dm * .25 ? 1 : 0;
+    const shape2 = subject(cand2, w, h);
+    if (shapeOk(shape2) || !shape) shape = shape2;
+    quality.subjectOk = shapeOk(shape2) && shape === shape2 ? true : false;
+  }
+  return { w, h, masses, values, nF, nL, nD, shape, quality };
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = e => {
@@ -511,7 +655,7 @@ const cam = $('cam'), cv = $('overlay'), ctx = cv.getContext('2d'), mk = $('mark
 const layer = $('layer'), lwrap = $('lwrap'), stage = $('stage'), frz = $('frz');
 const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
 const vop = $('vop'), vt = $('vtrack');
-const WK = new Function($('wsrc').textContent + '\nreturn { thresh };')();
+const WK = new Function($('wsrc').textContent + '\nreturn { thresh, clean };')();
 
 let stream = null, track = null, torchOn = false, wake = null;
 let frozen = false, collapsed = false, cmpOn = false;
@@ -522,8 +666,8 @@ const filters = [
 ];
 const colors = [['Noir', [17, 17, 17]], ['Rouge', [229, 57, 53]], ['Bleu', [30, 136, 229]], ['Blanc', [255, 255, 255]]];
 const GRIDS = [0, 3, 4, 6];
-const DEF_PREP = { rot: 0, crop: { x: 0, y: 0, w: 1, h: 1 }, b: 1, c: 1, s: 1 };
-let opacity = 60, fi = 0, ci = 1, gridN = 0, marks = true, under = false, detail = 5;
+const DEF_PREP = { rot: 0, crop: { x: 0, y: 0, w: 1, h: 1 }, b: 1, c: 1, s: 1, auto: false };
+let opacity = 60, fi = 0, ci = 1, gridN = 0, marks = true, under = true, detail = 5;
 let orig = null, src = null, A = null, MS = null;
 let assistOn = false, step = 0;
 let gallery = [], cur = null;
@@ -578,7 +722,7 @@ function saveState() {
   saveT = setTimeout(() => {
     try {
       localStorage.setItem('calque-state', JSON.stringify({
-        id: cur, ...st, fi, ci, gridN, marks, under, detail, assistOn, step, frozen, vw: innerWidth, vh: innerHeight
+        id: cur, ...st, fi, ci, gridN, marks, photo: under, detail, assistOn, step, frozen, vw: innerWidth, vh: innerHeight
       }));
     } catch (e) {}
   }, 300);
@@ -617,6 +761,7 @@ function buildSrc(im, p) {
   o.save(); o.scale(k, k); o.translate(-RW * c.x, -RH * c.y);
   o.translate(RW / 2, RH / 2); o.rotate(rot * Math.PI / 2); o.drawImage(im, -W0 / 2, -H0 / 2);
   o.restore();
+  if (p.auto) autoLevels(out);
   if (p.b !== 1 || p.c !== 1 || p.s !== 1) {
     const d = o.getImageData(0, 0, out.width, out.height), a = d.data, s = p.s;
     const m = [.213 + .787 * s, .715 - .715 * s, .072 - .072 * s, .213 - .213 * s, .715 + .285 * s, .072 - .072 * s, .213 - .213 * s, .715 - .715 * s, .072 + .928 * s];
@@ -627,6 +772,18 @@ function buildSrc(im, p) {
     o.putImageData(d, 0, 0);
   }
   return out;
+}
+/* Étire les niveaux : le 1 % le plus sombre devient noir, le 1 % le plus clair devient blanc */
+function autoLevels(c) {
+  const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), a = d.data, hist = new Uint32Array(256), n = a.length / 4;
+  for (let i = 0; i < a.length; i += 4) hist[(.299 * a[i] + .587 * a[i + 1] + .114 * a[i + 2]) | 0]++;
+  let lo = 0, hi = 255, acc = 0;
+  while (lo < 255 && (acc += hist[lo]) < n * .01) lo++;
+  acc = 0; while (hi > 0 && (acc += hist[hi]) < n * .01) hi--;
+  if (hi - lo < 10) return;
+  const k = 255 / (hi - lo);
+  for (let i = 0; i < a.length; i += 4) { a[i] = (a[i] - lo) * k; a[i + 1] = (a[i + 1] - lo) * k; a[i + 2] = (a[i + 2] - lo) * k; }
+  x.putImageData(d, 0, 0);
 }
 function applyPrep(p) {
   src = buildSrc(orig, p);
@@ -641,10 +798,11 @@ function apply() {
 }
 function fit() {
   if (!src) return;
-  const k = Math.min(innerWidth * .9 / src.width, innerHeight * .6 / src.height);
+  const top = 70, barH = $('bar').offsetHeight || 0, availH = Math.max(160, innerHeight - barH - top - 16);
+  const k = Math.min(innerWidth * .9 / src.width, availH / src.height);
   layer.style.width = src.width * k + 'px';
   layer.style.height = src.height * k + 'px';
-  st.x = 0; st.y = -70; st.s = 1; st.r = 0; apply();
+  st.x = 0; st.y = (top + availH / 2) - innerHeight / 2; st.s = 1; st.r = 0; apply();
 }
 
 /* ---------- Caméra (jamais de micro) ---------- */
@@ -777,7 +935,7 @@ $('askYes').addEventListener('click', () => { $('ask').classList.remove('show');
 
 /* ---------- Analyse (Worker) ---------- */
 let worker = null, job = 0;
-function analyse(restore) {
+function analyse(restore, keepStep) {
   if (!src) return;
   const my = ++job;
   try {
@@ -792,39 +950,60 @@ function analyse(restore) {
     const meta = gallery.find(x => x.id === cur);
     if (meta && !meta.analyzed) { meta.analyzed = true; saveGallery(); }
     if (restore) { assistOn = !!restore.assistOn; step = clamp(restore.step | 0, 0, STEPS.length - 1); }
-    else { assistOn = true; step = 0; if (collapsed) setCollapsed(false); }
+    else { assistOn = true; step = keepStep ?? 0; if (collapsed) setCollapsed(false); }
     render();
-    if (!restore) hint('Analyse terminée : suis les étapes', 2200);
+    if (!restore && !frozen) { pushHist(); requestAnimationFrame(() => { fit(); saveState(); }); }
+    if (!restore) checkQuality();
+    if (!restore) hint(keepStep != null ? 'Analyse refaite' : 'Analyse terminée : suis les étapes', 2200);
   };
   worker.onerror = () => { if (my !== job) return; $('busy').classList.remove('show'); hint('Analyse impossible sur cette image', 2600); };
   worker.postMessage({ w: d.width, h: d.height, buf: d.data.buffer }, [d.data.buffer]);
 }
+let warnAuto = false;
+function checkQuality() {
+  const q = A && A.quality; if (!q) return;
+  const low = q.range < 115 || q.std < 35, msg = [];
+  if (low) msg.push('Ta photo manque de contraste : les zones claires et sombres se ressemblent trop. Augmente le contraste, ou active « Contraste auto ».');
+  if (!q.subjectOk) msg.push('Le sujet se détache mal du fond. Recadre au plus près du sujet.');
+  if (!msg.length) return;
+  warnAuto = low;
+  $('warnText').textContent = msg.join('\n\n');
+  $('warn').classList.add('show');
+}
+$('warnNo').addEventListener('click', () => $('warn').classList.remove('show'));
+$('warnYes').addEventListener('click', () => { $('warn').classList.remove('show'); openPrep({ auto: warnAuto }); });
 function masks() {
   if (!A) return null;
   if (MS && MS.detail === detail) return MS;
   const f = Math.pow(2, (detail - 5) / 2.2), w = A.w, h = A.h;
   MS = {
     detail,
-    forms: WK.thresh(A.nF, w, h, Math.min(.2, .035 * f)),
-    lines: WK.thresh(A.nL, w, h, Math.min(.3, .06 * f)),
-    details: WK.thresh(A.nD, w, h, Math.min(.4, .10 * f))
+    forms: WK.clean(WK.thresh(A.nF, w, h, Math.min(.12, .022 * f)), w, h, Math.max(8, Math.max(w, h) / 12)),
+    lines: WK.clean(WK.thresh(A.nL, w, h, Math.min(.3, .06 * f)), w, h, Math.max(4, Math.max(w, h) / 40)),
+    details: WK.clean(WK.thresh(A.nD, w, h, Math.min(.4, .10 * f)), w, h, Math.max(3, Math.max(w, h) / 120))
   };
   return MS;
 }
 
 /* ---------- Étapes ---------- */
+const ink = () => colors[ci][0].toLowerCase();
 const STEPS = [
-  { name: 'Masses', sub: 'Plisser les yeux', tip: () => 'Repère les 2 ou 3 grandes zones sombres. Esquisse-les très légèrement, sans aucun détail.' },
+  { name: 'Masses', sub: 'Plisser les yeux',
+    tip: () => `En ${ink()} : les grandes zones sombres de la photo, sans aucun détail. Esquisse-les très légèrement.` },
   { name: 'Enveloppe', sub: 'Proportions', tip: () => {
-      const s = A?.shape; if (!s) return 'Trace le rectangle qui contient le sujet, puis ses axes.';
-      const r = (s.y1 - s.y0) / Math.max(1, s.x1 - s.x0);
-      return `Trace le rectangle puis l’enveloppe en lignes droites. Hauteur ≈ ${r.toFixed(1).replace('.', ',')} × largeur. Mesure tout par rapport aux axes.`;
+      const s = A?.shape, r = s ? (s.y1 - s.y0) / Math.max(1, s.x1 - s.x0) : 0;
+      return `Le cadre en pointillés entoure le sujet, les lignes droites dessinent sa silhouette simplifiée.${s ? ` Hauteur ≈ ${r.toFixed(1).replace('.', ',')} × largeur.` : ''} Trace-les en premier.`;
     } },
-  { name: 'Grandes formes', sub: 'Simplifier', tip: () => 'Découpe en formes simples : relie les grands contours par des droites et des courbes larges.' },
-  { name: 'Valeurs', sub: 'Ombre et lumière', tip: () => 'Place 4 valeurs, du plus foncé au blanc du papier. Hachure légèrement les zones sombres.' },
-  { name: 'Contours', sub: 'Affiner', tip: () => 'Précise les contours principaux. Corrige les proportions maintenant, avant les détails.' },
-  { name: 'Détails', sub: 'Finitions', tip: () => 'Ajoute les petits détails et les textures en dernier, là où ton œil va en premier.' },
-  { name: 'Original', sub: 'Comparer', tip: () => 'Compare avec le modèle et renforce les contrastes là où il le faut.' }
+  { name: 'Grandes formes', sub: 'Simplifier',
+    tip: () => `En ${ink()} : seulement les contours principaux. Relie-les par des droites et des courbes simples.` },
+  { name: 'Valeurs', sub: 'Ombre et lumière',
+    tip: () => `Plus le ${ink()} est foncé, plus la zone est sombre (4 niveaux). Hachure légèrement les zones les plus foncées.` },
+  { name: 'Contours', sub: 'Affiner',
+    tip: () => `En ${ink()} : les contours précis. Corrige les proportions maintenant, avant les détails.` },
+  { name: 'Détails', sub: 'Finitions',
+    tip: () => `En ${ink()} : tous les petits traits et textures. Ajoute-les en dernier.` },
+  { name: 'Original', sub: 'Comparer',
+    tip: () => 'La photo d’origine. Compare avec ton dessin et renforce les contrastes là où il le faut.' }
 ];
 const LAST = STEPS.length - 1, DETAIL_STEPS = [2, 4, 5];
 
@@ -838,13 +1017,13 @@ function paintMask(mask, rgb, alpha, r) {
   }
   tctx.putImageData(img, 0, 0); ctx.drawImage(tmp, 0, 0);
 }
-function paintValues(rgb) {
-  const w = tmp.width, h = tmp.height, img = tctx.createImageData(w, h), p = img.data, al = [0, 70, 140, 215], v = A.values;
+function paintValues(rgb, v = A.values, al = [0, 70, 140, 215]) {
+  const w = tmp.width, h = tmp.height, img = tctx.createImageData(w, h), p = img.data;
   for (let i = 0; i < v.length; i++) if (v[i]) { const j = i * 4; p[j] = rgb[0]; p[j + 1] = rgb[1]; p[j + 2] = rgb[2]; p[j + 3] = al[v[i]]; }
   tctx.putImageData(img, 0, 0); ctx.drawImage(tmp, 0, 0);
 }
 function paintEnvelope(rgb) {
-  paintMask(A.masses, rgb, 45, 0);
+  paintValues(rgb, A.masses, [0, 25, 45]);
   const s = A.shape; if (!s) return;
   const lw = Math.max(1.5, Math.max(A.w, A.h) / 320), col = `rgb(${rgb})`;
   ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.lineJoin = 'round';
@@ -893,11 +1072,11 @@ function render() {
   const rgb = colors[ci][1], s = assistOn && A ? step : LAST, edge = filters[fi][1] === 'edge', m = masks();
   ctx.clearRect(0, 0, cv.width, cv.height);
   cv.style.filter = s === LAST && !edge ? filters[fi][1] : 'none';
-  if (s < LAST && under) { ctx.globalAlpha = .35; ctx.drawImage(src, 0, 0); ctx.globalAlpha = 1; }
+  if (s < LAST && under) { ctx.globalAlpha = .7; ctx.drawImage(src, 0, 0); ctx.globalAlpha = 1; }
   if (s === LAST) { if (edge && m) paintMask(m.lines, rgb, 255, 2); else ctx.drawImage(src, 0, 0); }
-  else if (s === 0) paintMask(A.masses, rgb, 150, 0);
+  else if (s === 0) paintValues(rgb, A.masses, [0, 115, 195]);
   else if (s === 1) paintEnvelope(rgb);
-  else if (s === 2) paintMask(m.forms, rgb, 255, 3);
+  else if (s === 2) paintMask(m.forms, rgb, 255, 4);
   else if (s === 3) paintValues(rgb);
   else if (s === 4) paintMask(m.lines, rgb, 255, 2);
   else paintMask(m.details, rgb, 255, 1);
@@ -915,9 +1094,10 @@ function updateUI() {
   $('mname').textContent = `${step + 1}. ${S.name}`;
   $('steps').classList.toggle('show', showSteps);
   $('mini').classList.toggle('show', collapsed && showSteps && !cmpOn);
+  $('hint').classList.toggle('low', $('mini').classList.contains('show'));
   $('detailRow').classList.toggle('show', !!A && ((showSteps && DETAIL_STEPS.includes(step)) || (!showSteps && edge)));
   $('detail').value = detail; $('detv').textContent = detail;
-  $('under').textContent = 'Original dessous : ' + (under ? 'oui' : 'non');
+  $('under').textContent = 'Photo dessous : ' + (under ? 'oui' : 'non');
   $('under').classList.toggle('on', under);
   $('assist').classList.toggle('on', showSteps);
   $('freeze').classList.toggle('on', frozen); $('freeze').setAttribute('aria-pressed', String(frozen));
@@ -954,6 +1134,7 @@ $('more').addEventListener('click', e => {
     { label: 'Miroir', on: st.flip < 0, icon: '<path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/>', act: () => { if (frozen) return hint('Image figée', 1400); pushHist(); st.flip *= -1; apply(); render(); } },
     { label: 'Centrer', icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', act: () => { if (frozen) return hint('Image figée', 1400); pushHist(); fit(); render(); } }
   ];
+  items.push({ label: 'Aide', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.8-2.4 2.1-2.4 3.8"/><path d="M12 17h.01"/>', act: openTuto });
   if (hasTorch()) items.push({ label: 'Lampe', on: torchOn, icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', act: toggleTorch });
   openRadial($('more'), items, -1, i => items[i].act());
 });
@@ -975,6 +1156,7 @@ $('next').addEventListener('click', () => go(1));
 $('mprev').addEventListener('click', () => go(-1));
 $('mnext').addEventListener('click', () => go(1));
 $('under').addEventListener('click', () => { under = !under; render(); });
+$('redo').addEventListener('click', () => openPrep());
 $('detail').addEventListener('input', e => { detail = +e.target.value; $('detv').textContent = detail; requestAnimationFrame(render); });
 function needImage() { if (src) return false; hint('Ajoute d’abord une image avec « Images »', 2400); return true; }
 $('grid').addEventListener('click', e => !needImage() && openRadial(e.currentTarget,
@@ -1127,10 +1309,12 @@ $('bar').addEventListener('pointerup', e => {
 /* ---------- Préparation de l'image ---------- */
 let P = null, cd = null;
 const pvc = $('pvc'), pctx = pvc.getContext('2d');
-function openPrep() {
+function openPrep(opts) {
   if (!orig) { firstImage(); return; }
   const meta = gallery.find(e => e.id === cur);
   P = clone(meta ? meta.prep : DEF_PREP);
+  if (opts && opts.auto && !P.auto) { P.auto = true; setTimeout(() => hint('Contraste auto activé : ajuste si besoin, puis « Analyser »', 3200), 200); }
+  $('prepGo').textContent = A ? 'Refaire l’analyse' : 'Analyser';
   $('prep').classList.add('show');
   drawPrepBase(); syncPrep(); requestAnimationFrame(layoutPrep);
 }
@@ -1141,6 +1325,7 @@ function drawPrepBase() {
   pctx.save(); pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, pvc.width, pvc.height);
   pctx.scale(k, k); pctx.translate(RW / 2, RH / 2); pctx.rotate(rot * Math.PI / 2); pctx.drawImage(orig, -W0 / 2, -H0 / 2);
   pctx.restore();
+  if (P.auto) autoLevels(pvc);
 }
 function layoutPrep() {
   const a = $('pvArea'), aw = a.clientWidth - 28, ah = a.clientHeight - 28, r = pvc.width / pvc.height;
@@ -1152,6 +1337,7 @@ function syncPrep() {
   $('pC').value = Math.round(P.c * 100); $('pCv').textContent = $('pC').value + ' %';
   $('pS').value = Math.round(P.s * 100); $('pSv').textContent = $('pS').value + ' %';
   $('pBw').classList.toggle('on', P.s === 0);
+  $('pAuto').classList.toggle('on', !!P.auto);
   const c = P.crop, full = c.x === 0 && c.y === 0 && c.w === 1 && c.h === 1;
   $('pFull').textContent = full ? 'Recadrage : tout' : 'Annuler le recadrage';
   $('pFull').classList.toggle('on', !full);
@@ -1168,6 +1354,7 @@ $('pRot').addEventListener('click', () => {
   drawPrepBase(); layoutPrep(); syncPrep();
 });
 $('pBw').addEventListener('click', () => { P.s = P.s === 0 ? 1 : 0; syncPrep(); });
+$('pAuto').addEventListener('click', () => { P.auto = !P.auto; drawPrepBase(); syncPrep(); });
 $('pFull').addEventListener('click', () => { P.crop = { x: 0, y: 0, w: 1, h: 1 }; syncPrep(); });
 $('prepReset').addEventListener('click', () => { P = clone(DEF_PREP); drawPrepBase(); layoutPrep(); syncPrep(); });
 $('pv').addEventListener('pointerdown', e => {
@@ -1193,11 +1380,12 @@ $('pv').addEventListener('pointerup', () => { cd = null; });
 $('pv').addEventListener('pointercancel', () => { cd = null; });
 $('prepCancel').addEventListener('click', () => $('prep').classList.remove('show'));
 function commitPrep(doAnalyse) {
+  const keep = A && assistOn ? step : null;
   const meta = gallery.find(e => e.id === cur);
   if (meta) { meta.prep = clone(P); meta.analyzed = false; saveGallery(); }
   $('prep').classList.remove('show');
   applyPrep(P); hist.length = 0; fit(); render();
-  if (doAnalyse) analyse(null);
+  if (doAnalyse) analyse(null, keep);
 }
 $('prepUse').addEventListener('click', () => commitPrep(false));
 $('prepGo').addEventListener('click', () => commitPrep(true));
@@ -1256,7 +1444,7 @@ const TUTO = [
   ['hand', 'Place l’image', '1 doigt pour déplacer, 2 doigts pour zoomer et tourner. « Annuler » revient en arrière.'],
   ['marks', 'Repères, puis Figer', 'Recopie les croix au crayon sur ta feuille, puis touche « Figer » : zoom, position et rotation sont bloqués.'],
   ['opacity', 'Règle l’opacité', 'Fais un appui long sur l’écran : le curseur apparaît à droite. Glisse vers le haut ou le bas.'],
-  ['steps', 'Dessine par étapes', 'Touche la flèche pour replier le panneau. La bulle en bas à droite donne accès à Préparer, Filtre, Miroir et Centrer.'],
+  ['steps', 'Dessine par étapes', 'Touche la flèche pour replier le panneau. La bulle en bas à droite donne accès à Préparer, Filtre, Miroir, Centrer et Aide.'],
   ['compare', 'Compare', '« Comparer » fige la caméra : glisse la ligne pour voir ton dessin avec et sans le modèle.']
 ];
 let ti = 0;
@@ -1277,7 +1465,6 @@ function closeTuto() {
 }
 $('tnext').addEventListener('click', () => { if (ti < TUTO.length - 1) { ti++; drawTuto(); } else closeTuto(); });
 $('tskip').addEventListener('click', closeTuto);
-$('help').addEventListener('click', openTuto);
 
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -1292,7 +1479,7 @@ addEventListener('keydown', e => {
   const sv = readState();
   if (sv) {
     fi = clamp(sv.fi | 0, 0, filters.length - 1); ci = clamp(sv.ci ?? 1, 0, colors.length - 1);
-    gridN = GRIDS.includes(sv.gridN) ? sv.gridN : 0; marks = sv.marks !== false; under = !!sv.under;
+    gridN = GRIDS.includes(sv.gridN) ? sv.gridN : 0; marks = sv.marks !== false; under = sv.photo !== false;
     detail = clamp(sv.detail || 5, 1, 9);
   }
   let v = 60; try { const o = localStorage.getItem('calque-op'); if (o !== null) v = +o; } catch (e) {}
