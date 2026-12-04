@@ -2,7 +2,7 @@
 
 Appli web pour **décalquer une image à travers la caméra du téléphone**. L'image s'affiche par-dessus ce que filme la caméra, avec une opacité réglable : tu poses ton téléphone au-dessus de ta feuille et tu dessines en suivant le modèle.
 
-Un **assistant** peut aussi analyser l'image et la découper en étapes, du global au détail : masses, proportions, grandes formes, valeurs, contours, détails.
+Des filtres (noir et blanc, contraste, contours…), une grille et des repères d'alignement aident à bien reproduire les formes et les proportions.
 
 L'appli fonctionne dans Safari et s'installe sur l'écran d'accueil comme une vraie app (PWA), sans passer par l'App Store.
 
@@ -17,7 +17,7 @@ L'appli fonctionne dans Safari et s'installe sur l'écran d'accueil comme une vr
 - [La barre d'outils](#la-barre-doutils)
 - [Les gestes](#les-gestes)
 - [Préparer l'image](#préparer-limage)
-- [Dessiner par étapes](#dessiner-par-étapes)
+- [Filtres](#filtres)
 - [Repères et Figer](#repères-et-figer)
 - [Comparer](#comparer)
 - [Galerie](#galerie)
@@ -37,7 +37,7 @@ L'appli fonctionne dans Safari et s'installe sur l'écran d'accueil comme une vr
 - **Repères d'alignement** à recopier sur la feuille
 - **Figer** pour bloquer la position, le zoom et la rotation
 - **Préparation de l'image** : recadrage, rotation, noir et blanc, luminosité, contraste, saturation
-- **Analyse à la demande** et dessin **par étapes** (7 étapes), avec un niveau de détail réglable
+- Filtre **Contours** avec un niveau de détail réglable
 - **Comparer** : photo figée de ton dessin, avec une ligne à faire glisser pour voir le dessin avec et sans le modèle
 - **Galerie** des 12 dernières images, enregistrées sur le téléphone
 - Filtres : Normal, N&B, Contraste, Inversé, Contours
@@ -68,11 +68,9 @@ L'appli utilise **uniquement la caméra**, jamais le micro.
 ## Premier lancement
 
 1. **Démarrer la caméra** : la caméra arrière s'affiche.
-2. **Tutoriel** : 8 écrans qui présentent l'essentiel. Tu peux le passer avec **Passer**, et le revoir plus tard avec **bulle ••• › Aide**.
+2. **Tutoriel** : 8 écrans qui présentent l'essentiel. Tu peux le passer avec **Passer**, et le revoir plus tard avec **Préparer › Aide**.
 3. **Choix d'une image** : la galerie s'ouvre, touche **Ajouter**. Un rond de chargement « Import de l'image… » s'affiche le temps de l'import.
-4. **« Préparer et analyser cette image ? »**
-   - **Oui** : tu passes par la préparation (recadrage, contraste…), puis l'analyse en étapes.
-   - **Plus tard** : l'image s'affiche telle quelle. Tu pourras l'analyser plus tard avec **Étapes**.
+4. L'image s'affiche par-dessus la caméra. Tu peux la retoucher quand tu veux avec la **bulle des réglages**, en bas à droite.
 
 Aux lancements suivants, si la caméra est déjà autorisée, l'appli démarre directement avec ta dernière image, à la même position.
 
@@ -92,16 +90,15 @@ Aux lancements suivants, si la caméra est déjà autorisée, l'appli démarre d
 | Bouton | Rôle |
 |---|---|
 | **Images** | Ouvre la galerie : choisir, ajouter ou supprimer une image |
-| **Étapes** | Affiche ou masque l'assistant. Si l'image n'est pas encore analysée, ouvre la préparation puis lance l'analyse |
 | **Figer** | Bloque ou débloque la position, le zoom et la rotation de l'image |
 | **Comparer** | Fige la caméra pour comparer ton dessin au modèle |
-| **Annuler** | Annule le dernier déplacement, zoom, rotation, Miroir ou Centrer (jusqu'à 40 actions) |
+| **Annuler** | Annule le dernier déplacement, zoom, rotation, Miroir ou Recentrer (jusqu'à 40 actions) |
 
-Au-dessus des boutons, tu trouves aussi les chips **Grille**, **Trait** (couleur des traits) et **Repères**.
+Au-dessus des boutons, tu trouves aussi les chips **Grille**, **Trait** (couleur des traits) et **Repères**. Une chip claire signifie que l'option est active.
 
-### La bulle « ••• »
+### La bulle des réglages
 
-La bulle semi-transparente **en bas à droite** ouvre un menu en arc : **Préparer**, **Filtre**, **Miroir**, **Centrer**, **Aide** (revoir le tutoriel), et **Lampe** si le téléphone le permet.
+La bulle semi-transparente **en bas à droite** ouvre **Préparer**, qui regroupe tous les réglages de l'image : recadrage, contraste, **filtres**, **miroir**, **recentrage**, **aide** et **lampe** (si le téléphone le permet).
 
 ### L'opacité
 
@@ -109,11 +106,10 @@ L'opacité a son propre curseur, **sur la droite de l'écran** : fais un **appui
 
 ### Replier le panneau
 
-Touche la **flèche** en haut de la barre, ou **glisse vers le bas** sur la barre, pour la replier et libérer l'écran. Touche-la à nouveau, ou glisse vers le haut, pour la rouvrir. L'appli se souvient de ton choix.
+Touche la **flèche** en haut de la barre, ou **glisse vers le bas** sur la barre, pour la réduire : elle se range en bas, **sur la même ligne que la bulle**, et libère l'écran. Touche-la à nouveau, ou glisse vers le haut, pour la rouvrir. L'appli se souvient de ton choix.
 
 Quand le panneau est replié :
-- **« Figé »** s'affiche si l'image est bloquée ;
-- de **petites flèches** en haut de l'écran permettent de changer d'étape.
+- **« Figé »** s'affiche si l'image est bloquée.
 
 ---
 
@@ -132,51 +128,48 @@ Le curseur d'opacité vertical disparaît tout seul après quelques secondes. Il
 
 ## Préparer l'image
 
-Accessible après l'ajout d'une image (**Oui**), avec **Étapes** avant la première analyse, ou à tout moment avec la **bulle ••• › Préparer**.
+Accessible à tout moment avec la **bulle des réglages**, en bas à droite.
 
 - **Recadrer** : fais glisser les **coins** pour redimensionner, ou le **cadre** pour le déplacer. Une grille des tiers t'aide à composer.
+**Image**
 - **Pivoter ↻** : rotation de 90° (le recadrage suit).
+- **Miroir** : retourne l'image horizontalement.
 - **Contraste auto** : étire automatiquement les niveaux, du noir au blanc. Idéal pour une photo terne.
 - **Noir et blanc** : retire les couleurs.
 - **Luminosité** (50–150 %), **Contraste** (50–250 %), **Saturation** (0–200 %).
-- **Réinitialiser** : revient à l'image d'origine.
+
+**Filtre** : Normal, N&B, Contraste, Inversé ou Contours (avec le réglage **Détail**). Voir [Filtres](#filtres).
+
+**Affichage**
+- **Recentrer l'image** : la remet au centre, à sa taille d'origine.
+- **Lampe** : allume le flash (si le téléphone le permet).
+- **Aide** : revoir le tutoriel.
+
+**Réinitialiser** (en haut à droite) revient à l'image d'origine.
 
 Puis :
-- **Analyser** (ou **Refaire l'analyse** si l'image a déjà été analysée) : applique la préparation et lance l'analyse en étapes ;
-- **Sans analyse** : applique seulement la préparation ;
+- **Appliquer** : applique la préparation ;
 - **Annuler** (en haut à gauche) : ferme sans rien changer.
 
 La préparation est enregistrée avec l'image : l'originale est toujours conservée, et tu peux revenir sur tes réglages quand tu veux.
 
-> Augmenter le contraste avant l'analyse donne souvent des étapes plus lisibles, surtout sur les photos un peu ternes.
+> Sur une photo un peu terne, le **Contraste auto** rend les filtres (surtout **Contours**) beaucoup plus lisibles.
 
 ---
 
-## Dessiner par étapes
+## Filtres
 
-L'analyse se fait **directement sur le téléphone**, sans connexion. Pendant le calcul, un rond de chargement s'affiche avec le message « Analyse de l'image en cours… ».
+Les filtres se choisissent dans **Préparer** (bulle des réglages, en bas à droite) :
 
-Passe d'une étape à l'autre avec **‹ ›**. Chaque étape affiche un conseil.
+| Filtre | Effet |
+|---|---|
+| **Normal** | L'image telle quelle |
+| **N&B** | Noir et blanc, pour se concentrer sur les valeurs (clair / foncé) |
+| **Contraste** | Noir et blanc très contrasté : les grandes masses claires et sombres ressortent |
+| **Inversé** | Négatif, utile sur papier foncé |
+| **Contours** | Dessin au trait dans la couleur du **Trait**. Le curseur **Détail** (1 à 9) apparaît, dans Préparer et dans la barre, pour avoir plus ou moins de traits |
 
-| # | Étape | Ce que tu vois | Ce que tu fais |
-|---|---|---|---|
-| 1 | **Masses** | Les grandes zones sombres, en 2 tons (sombre, très sombre) | Les esquisser très légèrement, sans détail |
-| 2 | **Enveloppe** | Rectangle du sujet, axes, repères au tiers, silhouette du sujet en lignes droites, et le rapport hauteur / largeur | Poser les proportions générales |
-| 3 | **Grandes formes** | Seulement les grands contours, sans les petits traits | Simplifier en formes géométriques |
-| 4 | **Valeurs** | 4 niveaux, du plus foncé au blanc du papier | Placer les ombres et les lumières |
-| 5 | **Contours** | Un trait plus précis | Affiner et corriger les proportions |
-| 6 | **Détails** | Tous les petits traits | Finitions et textures |
-| 7 | **Original** | L'image d'origine | Comparer et renforcer les contrastes |
-
-**Alerte de qualité :** après l'analyse, si la photo manque de contraste ou si le sujet se détache mal du fond, une fenêtre te prévient. **Préparer l'image** ouvre la préparation avec le **Contraste auto** déjà activé : ajuste, puis touche **Refaire l'analyse**.
-
-**Refaire l'analyse :** à tout moment, la chip **Contraste et réanalyse** du panneau des étapes ouvre la préparation. Change le contraste ou le recadrage, puis **Refaire l'analyse** : tu restes sur l'étape où tu étais.
-
-**Options de l'assistant :**
-- **Détail (1 à 9)** : plus ou moins de traits pour les étapes Grandes formes, Contours et Détails (et pour le filtre Contours).
-- **Photo dessous** (activé par défaut) : la photo reste visible sous chaque étape, pour comprendre ce que montrent les traits. Désactive-le pour ne voir que l'analyse.
-
-> L'analyse fonctionne au mieux quand le sujet se détache bien du fond et que la photo est contrastée. Sur une photo chargée ou terne, recadre au plus près du sujet et active le **Contraste auto** avant d'analyser.
+Le filtre Contours est calculé sur le téléphone ; un rond de chargement s'affiche pendant quelques instants.
 
 ---
 
@@ -212,7 +205,7 @@ C'est le meilleur moyen de repérer une erreur de proportion avant de passer aux
 - Touche une vignette pour l'ouvrir.
 - **×** puis **Supprimer ?** pour effacer une image.
 
-Les **12 dernières images** sont conservées, chacune avec sa préparation. Au-delà, la plus ancienne est supprimée automatiquement. Une image déjà analysée est réanalysée automatiquement quand tu la rouvres.
+Les **12 dernières images** sont conservées, chacune avec sa préparation. Au-delà, la plus ancienne est supprimée automatiquement.
 
 ---
 
@@ -221,33 +214,33 @@ Les **12 dernières images** sont conservées, chacune avec sa préparation. Au-
 | Réglage | Où | Options |
 |---|---|---|
 | Opacité | Appui long sur l'image : curseur à droite | 0 à 100 % |
-| Filtre | Bulle ••• › Filtre | Normal, N&B, Contraste, Inversé, Contours |
+| Filtre | Préparer › Filtre | Normal, N&B, Contraste, Inversé, Contours |
 | Grille | Chip **Grille** | Aucune, 3×3, 4×4, 6×6 |
-| Trait | Chip **Trait** | Couleur des traits dessinés par l'appli (étapes, contours, grille, repères) : noir, rouge, bleu, blanc |
+| Trait | Chip **Trait** | Couleur des traits dessinés par l'appli (filtre Contours, grille, repères) : noir, rouge, bleu, blanc |
 | Repères | Chip **Repères** | Oui / Non |
-| Miroir | Bulle ••• › Miroir | Retourne l'image horizontalement |
-| Centrer | Bulle ••• › Centrer | Remet l'image au centre, à sa taille d'origine |
+| Miroir | Préparer › Miroir | Retourne l'image horizontalement |
+| Recentrer | Préparer › Recentrer l'image | Remet l'image au centre, à sa taille d'origine |
 
 Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 
-> Sur une feuille blanche, préfère le **rouge** ou le **bleu** pour les traits de l'assistant : ils se distinguent mieux de ton crayon. Le **blanc** sert pour les papiers foncés.
+> Sur une feuille blanche, préfère le **rouge** ou le **bleu** pour les traits de l'appli : ils se distinguent mieux de ton crayon. Le **blanc** sert pour les papiers foncés.
 
 ---
 
 ## Conseils
 
 - **Opacité autour de 40–60 %** : tu vois à la fois le modèle et ton trait.
-- Commence **léger** : les premières étapes servent à construire, pas à finir.
+- Commence **léger** : pose d'abord les grandes formes, les détails viennent à la fin.
 - **Fige** l'image dès que le placement te convient, pour éviter de la déplacer en touchant l'écran.
 - **Replie le panneau** pendant que tu dessines pour voir toute la feuille.
-- Utilise **Comparer** à la fin de chaque étape.
+- Utilise **Comparer** régulièrement pour vérifier les proportions.
 
 ---
 
 ## Confidentialité
 
 - Les images restent **uniquement sur ton téléphone**, dans le stockage du navigateur. Rien n'est envoyé sur Internet.
-- L'analyse est faite **sur l'appareil**.
+- Les filtres sont calculés **sur l'appareil**.
 - Aucun micro, aucune géolocalisation, aucun compte, aucun suivi.
 
 ---
@@ -258,7 +251,7 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 - **L'image ne suit pas la feuille** : elle est fixée à l'écran. Les repères et le bouton Figer servent à compenser.
 - **Lampe** : indisponible sur iPhone, Safari ne permet pas de commander le flash.
 - **Stockage** : si tu effaces les données de Safari, ou si l'iPhone manque d'espace, la galerie peut être vidée.
-- **Analyse** : elle est approximative sur les photos très chargées ou peu contrastées.
+- **Contours** : peu lisible sur les photos ternes ; active le Contraste auto dans Préparer.
 - **Perspective** : si le téléphone n'est pas parallèle à la feuille, le dessin sera déformé.
 
 ---
@@ -284,7 +277,7 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 - Ces réglages s'appliquent à une image : ajoute d'abord une image avec **Images**.
 
 **Le tutoriel ne s'affiche plus**
-- Touche la **bulle ••• › Aide**.
+- Ouvre **Préparer** (bulle en bas à droite) › **Aide**.
 
 ---
 
@@ -292,7 +285,7 @@ Tous ces réglages sont enregistrés et retrouvés au prochain lancement.
 
 ```
 calque-ar/
-├── index.html             L'appli complète (interface, caméra, analyse)
+├── index.html             L'appli complète (interface, caméra, filtres)
 ├── manifest.webmanifest   Nom, icônes et affichage de l'app installée
 ├── sw.js                  Mise en cache pour le fonctionnement hors ligne
 └── icons/
